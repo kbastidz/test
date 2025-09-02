@@ -1,0 +1,241 @@
+<form #formulario="ngForm" class="card p-fluid mt-2" autocomplete="off">
+  <div class="p-formgrid grid">
+    <div class="field col-2">
+      <p-button
+        icon="pi pi-search"
+        [rounded]="true"
+        severity="info"
+        type="button"
+        (click)="showModal = true"
+        pTooltip="Buscar tratamiento"
+        tooltipPosition="right"
+      />
+    </div>
+
+    <div *ngIf="model.id_tratamiento" class="field col-10 pt-2">
+      <input
+        pInputText
+        [value]="getTratamientoNombre(model.id_tratamiento)"
+        type="text"
+        placeholder="Seleccione Tratamiento"
+        readonly
+      />
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col-10">
+      <p-dropdown
+        [options]="itemsDoc"
+        optionLabel="nombreCompleto"
+        optionValue="idDoctor"
+        [(ngModel)]="model.id_doctor"
+        placeholder="Seleccione Médico"
+        required
+        #idDoctor="ngModel"
+        [style]="{ display: 'flex' }"
+        appendTo="body"
+        [ngModelOptions]="{ standalone: true }"
+        (onChange)="envConsultCita()"
+      ></p-dropdown>
+    </div>
+
+    <div class="field col-2">
+      <p-button
+        label="{{ mostrarHorarios ? '' : '' }}"
+        icon="{{ mostrarHorarios ? 'pi pi-eye-slash' : 'pi pi-eye' }}"
+        (click)="mostrarHorarios = !mostrarHorarios"
+        class="mb-3"
+        severity="info"
+      ></p-button>
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col-6">
+      <div *ngIf="mostrarHorarios">
+        <h5 class="mt-2">Horarios ocupados del médico</h5>
+        <ul>
+          <li *ngFor="let hora of itemsHorariosOcupados">
+            {{ hora }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col-2">
+      <p-button
+        icon="pi pi-search"
+        [rounded]="true"
+        severity="info"
+        type="button"
+        (click)="btnEnvConsult()"
+      />
+    </div>
+    <div class="field col-10">
+      <input
+        pInputText
+        [(ngModel)]="cedulaBuscada"
+        type="text"
+        name="cedulaBuscada"
+        placeholder="Ingrese Cédula"
+        required
+      />
+    </div>
+  </div>
+
+  <div class="p-formgrid grid" *ngIf="mostrarCampos">
+    <div class="field col-6">
+      <input pInputText value="{{ nombrePaciente }}" disabled />
+    </div>
+    <div class="field col-6">
+      <input pInputText value="{{ direccion }}" disabled />
+    </div>
+  </div>
+  <div class="p-formgrid grid" *ngIf="mostrarCampos">
+    <div class="field col-6">
+      <input pInputText value="{{ email }}" disabled />
+    </div>
+    <div class="field col-6">
+      <input pInputText value="{{ telefono }}" disabled />
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col">
+      <input
+        pInputText
+        [(ngModel)]="model.fecha"
+        name="fecha"
+        type="date"
+        placeholder="Fecha"
+        required
+        #fecha="ngModel"
+        (keypress)="util.textStringNotScape($event)"
+      />
+      <div *ngIf="fecha.invalid && fecha.touched" class="p-error">
+        Fecha es requerido.
+      </div>
+    </div>
+
+    <div class="field col">
+      <!--<input
+        pInputText
+        [(ngModel)]="model.hora"
+        name="hora"
+        type="time"
+        placeholder="Hora"
+        required
+        min="09:00"
+        max="17:00"
+        #hora="ngModel"
+        (keypress)="util.textStringNotScape($event)"
+      />-->
+      <p-dropdown
+        [options]="horariosDisponibles"
+        [(ngModel)]="model.hora"
+        name="hora"
+        placeholder="Seleccione una hora"
+        optionLabel="label"
+        optionValue="value"
+        #hora="ngModel"
+        [showClear]="true"
+      ></p-dropdown>
+
+      <div *ngIf="hora.invalid && hora.touched" class="p-error">
+        Hora es requerido.
+      </div>
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col">
+      <textarea
+        rows="3"
+        cols="10"
+        [(ngModel)]="model.motivoCita"
+        name="motivoCita"
+        placeholder="Mótivo Cita"
+        pInputTextarea
+        required
+        #motivoCita="ngModel"
+      ></textarea>
+      <div *ngIf="motivoCita.invalid && motivoCita.touched" class="p-error">
+        Mótivo es requerido.
+      </div>
+    </div>
+  </div>
+
+  <div class="p-formgrid grid">
+    <div class="field col">
+      <label for="name1">Estado</label>
+      <p-dropdown
+        [options]="itemsEstado"
+        optionLabel="name"
+        optionValue="name"
+        [(ngModel)]="model.estado"
+        placeholder="Seleccione"
+        required
+        #estado="ngModel"
+        [style]="{ display: 'flex' }"
+        appendTo="body"
+        [ngModelOptions]="{ standalone: true }"
+      ></p-dropdown>
+    </div>
+
+    <div class="field col">
+      <label for="name1">Costo del Tratamiento</label>
+      <input
+        pInputText
+        name="costo"
+        placeholder="0.00"
+        [(ngModel)]="model.costo"
+        disabled="true"
+      />
+    </div>
+  </div>
+  <div class="flex justify-content-center">
+    <p-button
+      icon="pi pi-check"
+      [rounded]="true"
+      severity="success"
+      [disabled]="formulario.invalid"
+      [loading]="isLoading"
+      (click)="btnEnvRequest()"
+    />
+    <div *ngIf="mensajeError" class="p-error">
+      {{mensajeError}}
+    </div>
+  </div>
+</form>
+
+<p-dialog
+  header="Seleccione un tratamiento"
+  [(visible)]="showModal"
+  [modal]="true"
+  [style]="{ width: '30vw' }"
+  [closable]="true"
+>
+  <p-table
+    [value]="items"
+    selectionMode="single"
+    [(selection)]="selectedTratamiento"
+    (onRowSelect)="onSelectTratamiento($event.data)"
+    dataKey="idTratamiento"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Costo</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-tratamiento>
+      <tr [pSelectableRow]="tratamiento">
+        <td>{{ tratamiento.nombre }}</td>
+        <td>{{ tratamiento.costo }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>

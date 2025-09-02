@@ -1,0 +1,265 @@
+<style>
+  .justify-text {
+    text-align: justify;
+  }
+
+  .justify-text strong {
+    display: inline-block;
+    min-width: 180px; /* ancho fijo para etiquetas */
+  }
+  .oculta {
+    display: none;
+  }
+</style>
+
+<form #formulario="ngForm" class="card p-fluid mt-2" autocomplete="off">
+  <div class="flex mb-3 justify-content-center">
+    <i class="pi pi-users text-cyan-500 text-xl mr-2"></i>
+    <span class="text-500 font-medium">Iniciar Cita.</span>
+  </div>
+
+  <!-- Datos Básicos -->
+  <p-panel header="Datos Básicos de la Cita">
+    <div class="p-grid p-fluid justify-text">
+      <div class="p-col-12 p-md-6 mb-2">
+        <strong>Fecha:</strong> {{ itemCita.fecha }}
+      </div>
+      <div class="p-col-12 p-md-6 mb-2">
+        <strong>Hora:</strong> {{ itemCita.hora }}
+      </div>
+      <div class="p-col-12 p-md-6 mb-2">
+        <strong>Paciente:</strong> {{ itemCita.paciente?.persona?.nombres }}
+        {{ itemCita.paciente?.persona?.primerApellido }}
+        {{ itemCita.paciente?.persona?.segundoApellido }}
+      </div>
+      <div class="p-col-12 p-md-6 mb-2">
+        <strong>Odontólogo:</strong> {{ itemCita.doctor?.persona?.nombres }}
+        {{ itemCita.doctor?.persona?.primerApellido }}
+        {{ itemCita.doctor?.persona?.segundoApellido }}
+      </div>
+      <div class="p-col-12 mb-2">
+        <strong>Tratamiento Programado:</strong>
+        <span class="p-ml-2 p-badge p-component">
+          {{ itemCita.tratamiento?.nombre }}
+        </span>
+      </div>
+    </div>
+  </p-panel>
+  <br />
+
+  <!-- Datos Esenciales -->
+  <p-panel header="Datos Esenciales de la Consulta">
+    <div class="p-formgrid grid">
+      <div class="field col-4">
+        <label for="fin">Fecha de consulta asistida</label>
+        <input
+          pInputText
+          [(ngModel)]="model.fecha"
+          name="fecha"
+          type="date"
+          placeholder="Fecha"
+          required
+          #fecha="ngModel"
+          (keypress)="util.textStringNotScape($event)"
+        />
+        <div *ngIf="fecha.invalid && fecha.touched" class="p-error">
+          Fecha es requerido.
+        </div>
+      </div>
+
+      <div class="field col-4">
+        <label for="fin">Hora de consulta asistida</label>
+        <input
+          pInputText
+          [(ngModel)]="model.hora"
+          name="hora"
+          type="time"
+          placeholder="Hora"
+          required
+          #hora="ngModel"
+          (keypress)="util.textStringNotScape($event)"
+        />
+        <div *ngIf="hora.invalid && hora.touched" class="p-error">
+          Hora es requerido.
+        </div>
+      </div>
+    </div>
+
+    <div class="p-fluid p-grid">
+      <!-- Diagnóstico Realizado -->
+      <div class="p-col-12">
+        <p for="diagnostico">Diagnóstico Realizado</p>
+        <textarea
+          pInputTextarea
+          id="diagnostico"
+          [(ngModel)]="model.diagnostico"
+          name="diagnostico"
+          rows="4"
+          autoResize
+        ></textarea>
+      </div>
+    </div>
+  </p-panel>
+  <br />
+
+  <p-fieldset legend="Procedimientos Realizados">
+    <div class="p-formgrid grid">
+      <div class="field col">
+        <label for="procedimiento">Procedimiento</label>
+        <!--<p-dropdown
+          id="procedimiento"
+          [options]="listaProcedimientos"
+          [(ngModel)]="nuevoProcedimiento.nombre"
+          name="procedimiento"
+          placeholder="Seleccionar"
+          optionLabel="label">
+        </p-dropdown>-->
+
+        <p-dropdown
+          [options]="items"
+          optionLabel="nombre"
+          optionValue="idTratamiento"
+          [(ngModel)]="procedimiento.idTratamiento"
+          placeholder="Seleccione Tratamiento"
+          required
+          #idTratamiento="ngModel"
+          [style]="{ display: 'flex' }"
+          appendTo="body"
+          [ngModelOptions]="{ standalone: true }"
+        ></p-dropdown>
+      </div>
+
+      <div class="field col">
+        <label for="cantidad">Cantidad</label>
+        <input
+          id="cantidad"
+          type="number"
+          pInputText
+          [(ngModel)]="procedimiento.cantidad"
+          name="cantidad"
+        />
+      </div>
+      <div class="field col">
+        <label for="odontologo">Odontólogo</label>
+        <p-dropdown
+          [options]="itemsDoc"
+          optionLabel="nombreCompleto"
+          optionValue="idDoctor"
+          [(ngModel)]="procedimiento.idDoctor"
+          placeholder="Seleccione Médico"
+          required
+          #idDoctor="ngModel"
+          [style]="{ display: 'flex' }"
+          appendTo="body"
+          [ngModelOptions]="{ standalone: true }"
+        ></p-dropdown>
+      </div>
+      <div class="field col">
+        <br />
+        <p-button
+          icon="pi pi-plus"
+          [rounded]="true"
+          severity="info"
+          (click)="Add()"
+        />
+      </div>
+    </div>
+
+    <div class="p-field p-col-12 p-md-3">
+      <p for="observaciones">Observaciones</p>
+      <textarea
+        id="observaciones"
+        pInputTextarea
+        rows="5"
+        [(ngModel)]="procedimiento.observaciones"
+        name="observaciones"
+      >
+      </textarea>
+    </div>
+
+    <!-- TABLA DE PROCEDIMIENTOS -->
+    <p-table [value]="procedimientos" class="p-mt-3">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Procedimiento</th>
+          <th>Cantidad</th>
+          <th>Odontólogo</th>
+          <th>Observaciones</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-proc let-i="rowIndex">
+        <tr>
+          <td>{{ proc.nombre }}</td>
+          <td>{{ proc.cantidad }}</td>
+          <td>{{ proc.nombre_doctor }}</td>
+          <td>{{ proc.observaciones }}</td>
+          <td>
+            <p-button
+              icon="pi pi-trash"
+              class="p-button-danger"
+              (click)="delete(i)"
+            >
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-fieldset>
+  <br />
+
+  <p-panel header="Datos de la Receta">
+    <div class="p-formgrid grid">
+      <div class="field col-12">
+        <textarea
+          pInputTextarea
+          id="receta"
+          [(ngModel)]="model.receta"
+          name="receta"
+          rows="4"
+          autoResize
+          placeholder="Nombre, dosis, frecuencia, duración"
+        ></textarea>
+      </div>
+
+      <div class="field col">
+        <label for="estado">Estado de la Consulta</label>
+        <p-dropdown
+          [options]="itemsEstado"
+          optionLabel="name"
+          optionValue="name"
+          [(ngModel)]="model.estado"
+          placeholder="Seleccione"
+          required
+          #estado="ngModel"
+          [style]="{ display: 'flex' }"
+          appendTo="body"
+          [ngModelOptions]="{ standalone: true }"
+        >
+        </p-dropdown>
+      </div>
+
+      <div class="field col">
+        <label for="costo">Costo Real de la Consulta ($)</label>
+        <input
+          id="costo"
+          type="number"
+          pInputText
+          [(ngModel)]="model.costo"
+          name="costo"
+          (input)="modoManualCosto = true"
+        />
+      </div>
+    </div>
+  </p-panel>
+
+  <div class="flex justify-content-center mt-2">
+    <p-button
+      icon="pi pi-save"
+      [rounded]="true"
+      severity="success"
+      [disabled]="formulario.invalid"
+      (onClick)="btnRequest()"
+    />
+  </div>
+</form>

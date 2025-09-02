@@ -1,0 +1,259 @@
+<div #pdfTable>
+<!-- dental-diagram.component.html -->
+<div class="dental-diagram-container card">
+  <div class="p-grid">
+     <div class="flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Odontograma Dental</h2>    
+    <p-button
+              class="mr-2"
+              icon="pi pi-file-pdf"
+              [rounded]="true"
+              [text]="true"
+              [raised]="true"
+              severity="danger"
+              (onClick)="btnGenerateReport()"
+            />
+  </div>
+    <div class="col-12 xl:col-12">     
+
+      <!-- Descripción de tipos de dientes superiores -->
+      <div class="teeth-types">
+        <span class="type-label molar-label">Molares</span>
+        <span class="type-label premolar-label">Premolares</span>
+        <span class="type-label canine-label">Canino</span>
+        <span class="type-label incisor-label">Incisivos</span>
+        <span class="type-label canine-label">Canino</span>
+        <span class="type-label premolar-label">Premolares</span>
+        <span class="type-label molar-label">Molares</span>
+      </div>
+
+      <!-- Dientes superiores -->
+      <div class="teeth-row upper-teeth mb-7">
+        <div *ngFor="let tooth of upperTeeth" [ngClass]="getToothClass(tooth)">
+          <div class="tooth-crown"></div>
+          <div class="tooth-root"></div>
+          <span class="tooth-id">{{ tooth.pieza }}</span>
+        </div>
+      </div>
+
+      <!-- Dientes inferiores -->
+      <div class="teeth-row lower-teeth">
+        <div *ngFor="let tooth of lowerTeeth" [ngClass]="getToothClass(tooth)">
+          <div class="tooth-root"></div>
+          <div class="tooth-crown"></div>
+          <span class="tooth-id">{{ tooth.pieza }}</span>
+        </div>
+      </div>
+
+      <!-- Descripción de tipos de dientes inferiores -->
+      <div class="teeth-types">
+        <span class="type-label molar-label">Molares</span>
+        <span class="type-label premolar-label">Premolares</span>
+        <span class="type-label canine-label">Canino</span>
+        <span class="type-label incisor-label">Incisivos</span>
+        <span class="type-label canine-label">Canino</span>
+        <span class="type-label premolar-label">Premolares</span>
+        <span class="type-label molar-label">Molares</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diálogo para detalles del diente -->
+  <p-dialog
+    header="Detalles del Diente"
+    [closable]="true"
+    [(visible)]="displayToothDetails"
+    [modal]="true"
+    showEffect="fade"
+    [style]="{ width: '45vw' }"
+    [breakpoints]="{ '960px': '75vw' }"
+  >
+    <div *ngIf="selectedTooth" class="card p-fluid mt-2">
+      <div class="p-formgrid grid">
+        <div class="field col">
+          <p>Diente:</p>
+          <p>
+            #{{ selectedTooth.pieza }} - {{ selectedTooth.tipo | titlecase }}
+          </p>
+        </div>
+
+        <div class="field col">
+          <p>Cuadrante:</p>
+          <p>{{ selectedTooth.quadrant }}</p>
+        </div>
+
+        <div class="field col">
+          <p>Estado:</p>
+          <p-dropdown
+            [options]="statusOptions"
+            [(ngModel)]="selectedTooth.estado"
+            optionLabel="label"
+            optionValue="value"
+          ></p-dropdown>
+        </div>
+      </div>
+
+      <br /><br /><br /><br /><br /><br /><br />
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Guardar"
+        icon="pi pi-check"
+        (click)="updateToothStatus()"
+        styleClass="p-button-text"
+      ></p-button>
+    </ng-template>
+  </p-dialog>
+</div>
+
+<div class="grid card">
+  <!-- Tabla principal -->
+  <div class="col-6">
+    <p-table
+      [value]="datosPiezas"
+      class="tabla-principal"
+      responsiveLayout="scroll"
+      editable="true"
+      styleClass="p-datatable-gridlines"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th colspan="7">
+            <span class="texto-centro">INDICADORES DE SALUD BUCAL</span>
+          </th>
+        </tr>
+        <tr>
+          <th>PIEZAS DENTALES</th>
+          <th colspan="3">HIGIENE ORAL SIMPLIFICADA</th>
+        </tr>
+        <tr>
+          <th class="text-center"></th>
+          <th>PLACA<br />(0-1-2-3)</th>
+          <th>CÁLCULO<br />(0-1-2-3)</th>
+          <th>GINGIVITIS<br />(0-1)</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData let-ri="rowIndex">
+        <tr>
+          <td class="text-center">
+            {{ rowData.pieza }}
+          </td>
+          <td>
+            {{ rowData.placa }}
+          </td>
+          <td>
+            {{ rowData.calculo }}
+          </td>
+          <td>
+            {{ rowData.gingivitis }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Tabla Enfermedad Periodontal -->
+  <div class="col-6">
+    <p-table
+      styleClass="p-datatable-gridlines"
+      [value]="enfermedadPeriodontal"
+      class="tabla-enfermedad"
+      responsiveLayout="scroll"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>ENFERMEDAD PERIODONTAL</th>
+          <th>MAL OCLUSIÓN</th>
+          <th>FLUOROSIS</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex">
+        <tr>
+          <!-- Enfermedad Periodontal -->
+          <td>
+            <div class="row-space-between">
+              <span class="text-left">{{ rowData.enfermedad }}</span>
+              <p-radioButton
+                name="enfermedad"
+                [value]="rowData.enfermedad"
+                [(ngModel)]="itemEnfermedad"
+                inputId="enfermedad{{ rowIndex }}"
+                disabled="true"
+              />
+            </div>
+          </td>
+
+          <!-- Mal Oclusión -->
+          <td>
+            <div class="row-space-between">
+              <span class="text-left">{{ rowData.oclusion }}</span>
+              <p-radioButton
+                name="oclusion"
+                [value]="rowData.oclusion"
+                [(ngModel)]="itemOclusion"
+                inputId="oclusion{{ rowIndex }}"
+                disabled="true"
+              />
+            </div>
+          </td>
+
+          <!-- Fluorosis -->
+          <td>
+            <div class="row-space-between">
+              <span class="text-left">{{ rowData.fluorosis }}</span>
+              <p-radioButton
+                name="fluorosis"
+                [value]="rowData.fluorosis"
+                [(ngModel)]="itemFluorosis"
+                inputId="fluorosis{{ rowIndex }}"
+                disabled="true"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <!-- Tabla de índices CPO-ceo -->
+    <div class="indices_CPO-ceo mt-2">
+      <p-accordion [multiple]="true">
+        <p-accordionTab header="1. Placa">
+          <p>
+            Es la suciedad que se forma en los dientes (restos de comida,
+            bacterias).
+          </p>
+          <ul>
+            <li><strong>0:</strong> No hay placa visible.</li>
+            <li><strong>1:</strong> Hay muy poca placa (poca acumulación).</li>
+            <li><strong>2:</strong> Hay placa moderada (se ve fácilmente).</li>
+            <li><strong>3:</strong> Hay mucha placa (dientes muy sucios).</li>
+          </ul>
+        </p-accordionTab>
+
+        <p-accordionTab header="2. Cálculo">
+          <p>Es el sarro endurecido que se forma si no se limpia la placa.</p>
+          <ul>
+            <li><strong>0:</strong> No hay cálculo.</li>
+            <li><strong>1:</strong> Cálculo muy pequeño.</li>
+            <li><strong>2:</strong> Cálculo moderado.</li>
+            <li><strong>3:</strong> Cálculo severo (mucho sarro).</li>
+          </ul>
+        </p-accordionTab>
+
+        <p-accordionTab header="3. Gingivitis">
+          <p>Es la inflamación de las encías (enrojecimiento, sangrado).</p>
+          <ul>
+            <li><strong>0:</strong> No hay gingivitis (encías normales).</li>
+            <li>
+              <strong>1:</strong> Sí hay gingivitis (encías inflamadas o
+              sangrantes).
+            </li>
+          </ul>
+        </p-accordionTab>
+      </p-accordion>
+    </div>
+  </div>
+</div>
+</div>

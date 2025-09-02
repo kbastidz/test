@@ -1,0 +1,164 @@
+<div class="grid">
+  <div class="col-12 lg:col-6 xl:col-3">
+    <div class="card mb-0">
+      <div class="flex justify-content-between mb-3">
+        <div>
+          <span class="block text-500 font-medium mb-3">Pacientes Activos</span>
+          <div class="text-900 font-medium text-xl">
+            {{ count.pacientesActivos }}
+          </div>
+        </div>
+        <div
+          class="flex align-items-center justify-content-center bg-blue-100 border-round"
+          [ngStyle]="{ width: '2.5rem', height: '2.5rem' }"
+        >
+          <i class="pi pi-users text-blue-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 lg:col-6 xl:col-3">
+    <div class="card mb-0">
+      <div class="flex justify-content-between mb-3">
+        <div>
+          <span class="block text-500 font-medium mb-3">Citas Programadas</span>
+          <div class="text-900 font-medium text-xl">
+            {{ count.citasProgramadas }}
+          </div>
+        </div>
+        <div
+          class="flex align-items-center justify-content-center bg-orange-100 border-round"
+          [ngStyle]="{ width: '2.5rem', height: '2.5rem' }"
+        >
+          <i class="pi pi-calendar text-orange-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 lg:col-6 xl:col-3">
+    <div class="card mb-0">
+      <div class="flex justify-content-between mb-3">
+        <div>
+          <span class="block text-500 font-medium mb-3">Ingresos Totales</span>
+          <div class="text-900 font-medium text-xl">
+            {{ count.ingresosTotales }}
+          </div>
+        </div>
+        <div
+          class="flex align-items-center justify-content-center bg-cyan-100 border-round"
+          [ngStyle]="{ width: '2.5rem', height: '2.5rem' }"
+        >
+          <i class="pi pi-dollar text-cyan-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 lg:col-6 xl:col-3">
+    <div class="card mb-0">
+      <div class="flex justify-content-between mb-3">
+        <div>
+          <span class="block text-500 font-medium mb-3">Tratamientos</span>
+          <div class="text-900 font-medium text-xl">
+            {{ count.tratamientos }}
+          </div>
+        </div>
+        <div
+          class="flex align-items-center justify-content-center bg-purple-100 border-round"
+          [ngStyle]="{ width: '2.5rem', height: '2.5rem' }"
+        >
+          <i class="pi pi-face-smile text-purple-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 xl:col-12">
+    <div class="card">
+      <div class="flex align-items-center justify-content-between mb-4">
+        <h5>🦷 Notificaciones</h5>
+        <p-button
+          pButton
+          icon="pi pi-chevron-down"
+          class="p-button-rounded p-button-icon-only p-button-text"
+          (click)="isNotification = !isNotification"
+        >
+        </p-button>
+      </div>
+      <div *ngIf="isNotification">
+        <span class="block text-600 font-medium mb-3">HOY</span>
+        <ul class="p-0 mx-0 mt-0 mb-4 list-none">
+          <li
+            *ngFor="let cita of citasHoy"
+            class="flex align-items-center py-2 border-bottom-1 surface-border"
+          >
+            <div
+              class="w-3rem h-3rem flex align-items-center justify-content-center bg-blue-100 border-circle mr-3 flex-shrink-0"
+            >
+              <i class="pi pi-calendar text-xl text-blue-500"></i>
+            </div>
+            <span class="text-900 line-height-3">
+              {{ cita.paciente.persona.nombres }}
+              {{ cita.paciente.persona.primerApellido }}
+              <span class="text-700">
+                asistió a su cita de {{ cita.tratamiento.nombre | lowercase }}
+                <span class="text-blue-500">
+                  a las {{ cita.horaDate | date : 'shortTime' }}
+                </span>
+              </span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 xl:col-12">
+    <div class="card">
+      <div class="flex justify-content-between align-items-center mb-5">
+        <h5>📅 Pacientes con apertura de citas.</h5>
+      </div>
+      <p-chart
+        type="line"
+        [data]="patientsChartData"
+        [options]="chartOptions"
+        styleClass="w-full md:w-30rem"
+      ></p-chart>
+    </div>
+
+    <div class="card">
+      <div class="flex justify-content-between align-items-center mb-5">
+        <h5>🦷📉 Índice de Caries o Enfermedades Bucales Comunes.</h5>
+      </div>
+      <p-chart
+        type="radar"
+        [data]="oralHealthChartData"
+        [options]="chartOptions3"
+        styleClass="w-full md:w-30rem"
+      ></p-chart>
+    </div>
+  </div>
+
+  <div class="col-12 xl:col-12">
+    <div class="card">
+      <div class="flex justify-content-between align-items-center mb-5">
+        <h5>📅 Citas Programadas vs. Asistidas.</h5>
+      </div>
+      <p-chart
+        type="bar"
+        [data]="appointmentsChartData"
+        [options]="chartOptions2"
+        styleClass="w-full md:w-30rem"
+      ></p-chart>
+    </div>
+
+    <div class="card">
+      <h5>📎 Distribución de Tratamientos</h5>
+      <p-chart
+        type="doughnut"
+        [data]="treatmentChartData"
+        [options]="chartOptions"
+        styleClass="w-full md:w-30rem"
+      ></p-chart>
+    </div>
+  </div>
+</div>

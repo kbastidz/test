@@ -1,0 +1,268 @@
+<div class="col-12 md:col-12">
+  <div class="card">
+    <p-table
+      #dt
+      dataKey="id_historial"
+      styleClass="p-datatable-gridlines"
+      responsiveLayout="scroll"
+      [value]="list"
+      [rows]="5"
+      [rowHover]="true"
+      [paginator]="true"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      editMode="cell"
+      [globalFilterFields]="[
+        'alergiaMedica',
+        'tratamientoMedico',
+        'propensoHemorragia',
+        'hipertenso',
+        'diabetico',
+        'cirujiasPrevias',
+        'condicionesEmbarazo',
+        'fechaApertura',
+        'enfermedadesHereditarias',
+        'tipoHabito',
+        'frecuenciaCepillado'
+      ]"
+      [rowsPerPageOptions]="[10, 20, 30]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} entradas."
+      (onEditComplete)="btnEnvEditRequest($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div
+          class="flex flex-column md:flex-row md:justify-content-between md:align-items-center"
+        >
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              type="text"
+              (input)="util.onGlobalFilter(dt, $event)"
+              placeholder="Buscar..."
+              class="w-full sm:w-auto"
+            />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr class="bg-primary text-white">
+          <th>Acción</th>
+
+          <th pEditableColumn>Alergias</th>
+          <th pEditableColumn>Tratamiento Medico</th>
+          <th pEditableColumn>Propenso a Hemorragia</th>
+          <th pEditableColumn>Es Hipertenso</th>
+          <th pEditableColumn>Tiene Diabetes</th>
+          <th pEditableColumn>Cirujias Previas</th>
+          <th pEditableColumn>Condiciones Embarazo</th>
+          <th pEditableColumn>Fecha Apertura</th>
+          <th pEditableColumn>Enfermedades Hereditarias</th>
+          <th pEditableColumn>Tipo Habito</th>
+          <th pEditableColumn>Frecuencia Cepillado</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-model>
+        <tr>
+          <td class="text-center">
+            <p-button
+              class="mr-2"
+              icon="pi pi-pencil"
+              [rounded]="true"
+              [text]="true"
+              [raised]="true"
+              severity="primary"
+              (onClick)="btnEnvInactiveRequest(model.id_historial)"
+            ></p-button>
+          </td>
+
+          <!-- Alergias - texto -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  type="text"
+                  pInputText
+                  [(ngModel)]="model.alergiaMedica"
+                />
+              </ng-template>
+              <ng-template pTemplate="output">
+                {{ model.alergiaMedica }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Tratamiento Médico - checkbox -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.tratamientoMedico"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.tratamientoMedico ? 'Sí' : 'No'"
+                  [severity]="model.tratamientoMedico ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Propenso a Hemorragia - checkbox -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.propensoHemorragia"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.propensoHemorragia ? 'Sí' : 'No'"
+                  [severity]="model.propensoHemorragia ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Es Hipertenso - checkbox -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.hipertenso"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.hipertenso ? 'Sí' : 'No'"
+                  [severity]="model.hipertenso ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Tiene Diabetes - checkbox -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.diabetico"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.diabetico ? 'Sí' : 'No'"
+                  [severity]="model.diabetico ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Cirujias Previas - checkbox -->
+          <td pEditableColumn class="text-center">
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.cirujiasPrevias"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.cirujiasPrevias ? 'Sí' : 'No'"
+                  [severity]="model.cirujiasPrevias ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Condiciones Embarazo - checkbox -->
+          <td pEditableColumn class="text-center">
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <p-checkbox
+                  binary="true"
+                  [(ngModel)]="model.condicionesEmbarazo"
+                ></p-checkbox>
+              </ng-template>
+              <ng-template pTemplate="output">
+                <p-tag
+                  [value]="model.condicionesEmbarazo ? 'Sí' : 'No'"
+                  [severity]="model.condicionesEmbarazo ? 'success' : 'warning'"
+                ></p-tag>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Fecha Apertura - input texto (podrías usar calendario) -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  type="date"
+                  pInputText
+                  [(ngModel)]="model.fechaApertura"
+                />
+              </ng-template>
+              <ng-template pTemplate="output">
+                {{ model.fechaApertura | date : 'dd/MM/yyyy' }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Enfermedades Hereditarias - texto -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  type="text"
+                  pInputText
+                  [(ngModel)]="model.enfermedadesHereditarias"
+                />
+              </ng-template>
+              <ng-template pTemplate="output">
+                {{ model.enfermedadesHereditarias }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Tipo Habito - texto -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input type="text" pInputText [(ngModel)]="model.tipoHabito" />
+              </ng-template>
+              <ng-template pTemplate="output">
+                {{ model.tipoHabito }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+
+          <!-- Frecuencia Cepillado - texto -->
+          <td pEditableColumn>
+            <p-cellEditor>
+              <ng-template pTemplate="input">
+                <input
+                  type="text"
+                  pInputText
+                  [(ngModel)]="model.frecuenciaCepillado"
+                />
+              </ng-template>
+              <ng-template pTemplate="output">
+                {{ model.frecuenciaCepillado }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

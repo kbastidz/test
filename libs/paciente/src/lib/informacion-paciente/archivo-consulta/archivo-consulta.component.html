@@ -1,0 +1,98 @@
+<div class="col-12 md:col-12">
+  <div class="card">
+    <p-table
+      #dt
+      dataKey="id"
+      styleClass="p-datatable-gridlines"
+      responsiveLayout="scroll"
+      [value]="list"
+      [rows]="5"
+      [rowHover]="true"
+      [paginator]="true"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [globalFilterFields]="[
+        'nombres',
+        'primerApellido',
+        'segundoApellido',
+        'estado'
+      ]"
+      [rowsPerPageOptions]="[10, 20, 30]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} entradas."
+    >
+      <ng-template pTemplate="caption">
+        <div
+          class="flex flex-column md:flex-row md:justify-content-between md:align-items-center"
+        >
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              type="text"
+              (input)="util.onGlobalFilter(dt, $event)"
+              placeholder="Buscar..."
+              class="w-full sm:w-auto"
+            />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr class="bg-primary text-white">
+          <th>Nombre Archivo</th>
+          <th>Tratamiento Médico</th>
+
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Motivo</th>
+          <th>Doctor</th>
+          <th>Archivo</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-model>
+        <tr>
+          <td>{{ model.nombreArchivo }}</td>
+          <td>{{ model.cita.tratamiento.nombre }}</td>
+          <td>{{ model.cita.fecha }}</td>
+          <td>{{ model.cita.hora }}</td>
+          <td>{{ model.cita.motivoCita }}</td>
+          <td>
+            {{ model.cita.doctor?.persona?.nombres }}
+            {{ model.cita.doctor?.persona?.primerApellido }}
+            {{ model.cita.doctor?.persona?.segundoApellido }}
+          </td>
+          <td *ngIf="model.fileData && model.nombreArchivo">
+            <!-- Si es imagen, mostrarla -->
+            <div *ngIf="isImage(model.nombreArchivo)">
+              <img
+                [src]="'data:image/png;base64,' + model.fileData"
+                alt="Imagen"
+                width="100"
+                class="mb-2"
+              />
+              <br />
+              <a
+                [href]="'data:image/png;base64,' + model.fileData"
+                [download]="model.nombreArchivo"
+              >
+                Descargar Imagen
+              </a>
+            </div>
+
+            <!-- Si es PDF, mostrar link para abrir y descargar -->
+            <div *ngIf="isPDF(model.nombreArchivo)">
+              <a
+                [href]="'data:application/pdf;base64,' + model.fileData"
+                target="_blank"
+                [download]="model.nombreArchivo"
+              >
+                Ver / Descargar PDF
+              </a>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

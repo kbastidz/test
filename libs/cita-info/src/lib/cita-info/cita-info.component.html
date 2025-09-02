@@ -1,0 +1,220 @@
+<div class="col-12 md:col-12">
+  <div class="card">
+    <p-table
+      #dt
+      dataKey="id"
+      styleClass="p-datatable-gridlines"
+      responsiveLayout="scroll"
+      [value]="list"
+      [rows]="5"
+      [rowHover]="true"
+      [paginator]="true"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [globalFilterFields]="[
+        'tratamientoNombre',
+        'doctorNombreCompleto',
+        'pacienteNombreCompleto',
+        'estado',
+        'motivoCita',
+        'fecha',
+        'hora',
+        'costo',
+        'valorPago'
+      ]"
+      [rowsPerPageOptions]="[10, 20, 30]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} entradas."
+    >
+      <ng-template pTemplate="caption">
+        <div
+          class="flex flex-column md:flex-row md:justify-content-between md:align-items-center"
+        >
+          <p-button
+            label="Registrar Nueva Cita"
+            icon="pi pi pi-book"
+            severity="info"
+            class="mr-2"
+            (onClick)="btnOpenModal()"
+          />
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              type="text"
+              (input)="util.onGlobalFilter(dt, $event)"
+              placeholder="Buscar..."
+              class="w-full sm:w-auto"
+            />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr class="bg-primary text-white">
+          <th></th>
+          
+          <th>Tratamiento</th>
+          <th>Médico</th>
+          <th>Paciente</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Motivo</th>
+          <th>Costo</th>
+          <th>Pagado</th>
+          <th>Estado</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-model>
+        <tr>
+          <td class="text-center">
+             <p-splitButton
+        *ngIf="model.estado === 'Asignado'"
+        icon="pi pi-cog"
+        label="Acciones"
+        
+          [model]="model.menuItems"
+        [rounded]="true"
+        [text]="true"
+        [raised]="true"
+        appendTo="body"
+        severity="primary"
+      >
+      </p-splitButton>
+          </td>
+          <td>{{ model.tratamiento.nombre }}</td>
+          <td>
+            {{ model.doctor?.persona?.nombres }}
+            {{ model.doctor?.persona?.primerApellido }}
+            {{ model.doctor?.persona?.segundoApellido }}
+          </td>
+          <td>
+            {{ model.paciente?.persona?.nombres }}
+            {{ model.paciente?.persona?.primerApellido }}
+            {{ model.paciente?.persona?.segundoApellido }}
+          </td>
+
+          <td>{{ model.fecha }}</td>
+          <td>{{ model.hora }}</td>
+          <td>{{ model.motivoCita }}</td>
+          <td>{{ model.costo  | currency:'USD' }}</td>
+          <td>{{ model.valor_pago  | currency:'USD' }}</td>
+          <td>
+            <p-tag 
+            [value]="model.estado" 
+            [severity]="model.estado === 'Asignado' ? 'info' : model.estado === 'Finalizada' ? 'success' : 'warning'">
+          </p-tag>
+          </td>
+          
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [closable]="true"
+  [(visible)]="dialog"
+  [modal]="true"
+  showEffect="fade"
+  [style]="{ width: '45vw' }"
+  [breakpoints]="{ '960px': '75vw' }"
+>
+  <ng-template pTemplate="header">
+    <i class="pi pi-user-plus" style="margin-right: 0.5rem"></i>
+    Crear Cita.
+  </ng-template>
+  <app-cita-dialog
+    #registerCitaDialog
+    (registroExitoso)="dialog = false"
+  ></app-cita-dialog>
+</p-dialog>
+
+<!-- Cargar Archivos -->
+ <p-dialog
+  [closable]="true"
+  [(visible)]="dialogUpload"
+  [modal]="true"
+  showEffect="fade"
+  [style]="{ width: '45vw' }"
+  [breakpoints]="{ '960px': '75vw' }"
+  (onHide)="limpiarArchivoInfo()"
+>
+  <ng-template pTemplate="header">
+    <i class="pi pi-folder" style="margin-right: 0.5rem"></i>
+    Cargar Archivos.
+  </ng-template>
+  <app-archivo-info
+    #archivoInfo
+    [id]="idSeleccionado"
+    (registroExitoso)="dialogUpload = false"
+  ></app-archivo-info>
+</p-dialog>
+
+
+<p-dialog
+  header="Reprogramar Cita"
+  [closable]="true"
+  [(visible)]="dialogRp"
+  [modal]="true"
+  showEffect="fade"
+  [style]="{ width: '45vw' }"
+  [breakpoints]="{ '960px': '75vw' }"
+>
+  
+<form #formulario="ngForm" class="card p-fluid mt-2" autocomplete="off">  
+  <div class="p-formgrid grid">
+    <div class="field col">
+      <input
+        pInputText
+        [(ngModel)]="model.fecha"
+        name="fecha"
+        type="date"
+        placeholder="Fecha"
+        required
+        #fecha="ngModel"
+        (keypress)="util.textStringNotScape($event)"
+      />
+      <div *ngIf="fecha.invalid && fecha.touched" class="p-error">
+        Fecha es requerido.
+      </div>
+    </div>
+
+    <div class="field col">
+      <!--<input
+        pInputText
+        [(ngModel)]="model.hora"
+        name="hora"
+        type="time"
+        placeholder="Hora"
+        required
+        #hora="ngModel"
+        (keypress)="util.textStringNotScape($event)"
+      />-->
+      <p-dropdown
+        [options]="horariosDisponibles"
+        [(ngModel)]="model.hora"
+        name="hora"
+        placeholder="Seleccione una hora"
+        optionLabel="label"
+        optionValue="value"
+        #hora="ngModel"
+        [showClear]="true"
+      ></p-dropdown>
+      <div *ngIf="hora.invalid && hora.touched" class="p-error">
+        Hora es requerido.
+      </div>
+    </div>
+  </div>
+ 
+  <div class="flex justify-content-center">
+    <p-button
+      icon="pi pi-pencil"
+      [rounded]="true"
+      severity="success"
+      (click)="btnEnvRpRequest()"
+    />
+  </div>
+</form>
+
+</p-dialog>
